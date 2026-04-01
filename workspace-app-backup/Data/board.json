@@ -1,0 +1,16 @@
+{
+  "boardItems": [],
+  "boards": [
+    {
+      "id": "_i2mjkq1ek",
+      "name": "Test 1",
+      "items": []
+    },
+    {
+      "id": "_1bgxka72k",
+      "name": "Test 2",
+      "items": []
+    }
+  ],
+  "activeBoardId": "_i2mjkq1ek"
+}

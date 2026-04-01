@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Pro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lunar-javascript/lunar.js"></script>
+</head>
+<body>
+
+    <!-- ══ LOGIN SCREEN ══ -->
+    <div id="login-overlay" class="login-screen">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo-icon" style="width:56px;height:56px;font-size:26px;margin:0 auto 20px;">W</div>
+                <h1>Workspace Pro</h1>
+                <p>Sign in to continue</p>
+            </div>
+            <div class="login-fields">
+                <div class="login-field-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" class="login-input" placeholder="Enter username" autocomplete="username" onkeydown="if(event.key==='Enter') handleLogin()">
+                </div>
+                <div class="login-field-group">
+                    <label>Password</label>
+                    <div style="position:relative;">
+                        <input type="password" id="login-password" class="login-input" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLogin()">
+                        <button onclick="toggleLoginPwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);display:flex;align-items:center;" id="login-pwd-toggle"><i data-lucide="eye" style="width:16px;height:16px;"></i></button>
+                    </div>
+                </div>
+                <p id="login-error" style="color:#ef9a9a;font-size:13px;display:none;text-align:center;">Invalid username or password.</p>
+                <button class="btn btn-primary" style="width:100%;justify-content:center;height:44px;border-radius:10px;font-size:15px;" onclick="handleLogin()">Sign In</button>
+                <div style="text-align:center;margin-top:12px;">
+                    <button onclick="enterWithoutLogin()" style="background:none;border:none;color:rgba(255,255,255,0.45);font-size:13px;cursor:pointer;text-decoration:underline;font-family:inherit;">Enter without signing in</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <nav class="topbar">
+            <div class="logo">
+                <div class="logo-icon">W</div>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-tab="calendar">
+                    <i data-lucide="calendar"></i>
+                    <span>Calendar</span>
+                </li>
+                <li class="nav-item" data-tab="notes">
+                    <i data-lucide="file-text"></i>
+                    <span>Notes</span>
+                </li>
+                <li class="nav-item" data-tab="tasks">
+                    <i data-lucide="check-square"></i>
+                    <span>Tasks</span>
+                </li>
+                <li class="nav-item" data-tab="board">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Board</span>
+                </li>
+                <li class="nav-item" data-tab="search">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </li>
+                <li class="nav-item" data-tab="translate">
+                    <i data-lucide="languages"></i>
+                    <span>Translate</span>
+                </li>
+            </ul>
+            <div class="topbar-right">
+                <div class="nav-item" onclick="togglePwdManager(event)" title="Password Manager" style="cursor: pointer; position: relative;">
+                    <i data-lucide="key"></i>
+                    <div id="pwd-mgr-dropdown" class="avatar-dropdown hidden" style="width: 320px; top: 38px; left: 50%; transform: translateX(-50%); padding: 16px; cursor: default; z-index: 9999; text-align: left;" onclick="event.stopPropagation()">
+                        <div style="font-weight: 600; font-size: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; color: var(--text-primary);">
+                            <div style="display:flex; align-items:center; gap:6px;"><i data-lucide="shield-check" style="width:16px;height:16px;"></i> Passwords</div>
+                            <button onclick="openAddPwdModal()" class="icon-btn-small" title="Add Password"><i data-lucide="plus"></i></button>
+                        </div>
+                        <div class="search-box-wrapper" style="margin-bottom: 12px;">
+                            <input type="text" id="pwd-search-input" placeholder="Search accounts..." style="width:100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--bg-main); color: var(--text-primary);" oninput="renderPasswords()">
+                        </div>
+                        <div id="pwd-list" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-item" onclick="openAppSettings()" title="App Settings" style="cursor: pointer;">
+                    <i data-lucide="settings"></i>
+                </div>
+                <div class="user-profile" style="position:relative;" title="User Settings">
+                    <img src="https://i.pravatar.cc/150?img=11" alt="User" onclick="openUserSettings()" style="cursor:pointer;" id="topbar-avatar-img">
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Quick Apps Sidebar -->
+            <aside class="quick-apps-sidebar" id="quick-apps-sidebar">
+                <div id="quick-apps-container" style="display:flex; flex-direction:column; gap:16px;">
+                    <!-- Apps dynamically rendered here -->
+                </div>
+                <div class="add-app-btn" onclick="openAddAppModal()" title="Add App">
+                    <i data-lucide="plus" style="width: 20px; height: 20px;"></i>
+                </div>
+            </aside>
+
+            <!-- Calendar Tab -->
+            <section id="calendar" class="landing-section">
+                <header class="content-header">
+                    <h1>Calendar</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary border bg-white" onclick="goToday()"><i data-lucide="calendar-check"></i> Today</button>
+                        <button class="btn btn-primary" onclick="openEventModal()"><i data-lucide="plus"></i> New Event</button>
+                    </div>
+                </header>
+                <div class="content-body">
+                    <div class="calendar-wrapper">
+                        <div class="calendar-header">
+                            <h2 id="calendar-month-year">March 2026</h2>
+                            <div class="cal-nav" style="align-items: center;">
+                                <div class="view-toggle" style="display:flex; background:var(--bg-sidebar); border:1px solid var(--border-color); border-radius:8px; overflow:hidden; margin-right: 12px;">
+                                    <button id="btn-view-month" onclick="setCalendarView('month')" style="background:var(--primary-color); color:white; border:none; padding:6px 16px; font-size:13px; font-weight:500; cursor:pointer; transition:0.2s;">Month</button>
+                                    <button id="btn-view-year" onclick="setCalendarView('year')" style="background:transparent; color:var(--text-secondary); border:none; padding:6px 16px; font-size:13px; font-weight:500; cursor:pointer; transition:0.2s;">Year</button>
+                                </div>
+                                <button class="icon-btn" onclick="prevMonth()"><i data-lucide="chevron-left"></i></button>
+                                <button class="icon-btn" onclick="nextMonth()"><i data-lucide="chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid" id="calendar-grid">
+                            <!-- Dynamically populated -->
+                        </div>
+                        <div class="calendar-year-grid" id="calendar-year-grid" style="display: none; padding: 24px; overflow-y: auto; flex: 1; align-content: flex-start; gap: 24px;">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notes Tab -->
+            <section id="notes" class="landing-section">
+                <header class="content-header">
+                    <h1>Notes Central</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="createNewNote()"><i data-lucide="plus"></i> New Note</button>
+                    </div>
+                </header>
+                <div class="content-body" style="padding:0; overflow:hidden; display:flex; flex-direction:column; min-height:0;">
+                    <div style="flex:1; display:flex; width:100%; min-height:0;">
+                        <!-- Left pane: Editor -->
+                        <div style="flex: 1; display:flex; flex-direction:column; border-right: 1px solid var(--border-color); background: var(--bg-main); min-height:0; overflow:hidden;" id="note-editor-pane">
+                            <div id="note-editor-empty" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted);">
+                                <i data-lucide="edit-3" style="width: 48px; height: 48px; margin-bottom: 16px; color: var(--border-color);"></i>
+                                <p>Select a note to edit or create a new one.</p>
+                            </div>
+                            <div id="note-editor-active" style="display: none; flex-direction: column; flex: 1; min-height: 0;">
+                                <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; align-items:center;">
+                                    <input type="text" id="active-note-title" placeholder="Note Title..." style="flex:1; border:none; background:transparent; font-size:22px; font-weight:600; outline:none; color:var(--text-primary);" oninput="updateActiveNoteFromEditor()">
+                                    <span id="active-note-date" style="font-size: 12px; color: var(--text-muted); margin-left: 16px;"></span>
+                                </div>
+                                <div id="active-note-body" class="rich-textarea" contenteditable="true" style="flex:1; overflow-y:auto; padding: 24px; outline:none; font-size:15px; line-height:1.6; max-height:none;" placeholder="Start typing... Ctrl+V for images" oninput="updateActiveNoteFromEditor()" onpaste="handleActiveNotePaste(event)"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right pane: List of notes -->
+                        <div style="width: 320px; flex-shrink:0; background: var(--bg-sidebar); display:flex; flex-direction:column; overflow-y:auto;" id="notes-list-pane">
+                            <div id="notes-empty-state" style="display: none; padding: 32px 16px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                                No notes yet. Create a new one!
+                            </div>
+                            <div id="notes-list-container" style="display:flex; flex-direction:column; gap:8px; padding:12px;">
+                                <!-- Dynamic notes list -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Tab -->
+            <section id="tasks" class="landing-section">
+                <header class="content-header">
+                    <h1>Task Planning</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openTaskModal()"><i data-lucide="plus"></i> Add Task</button>
+                    </div>
+                </header>
+                <div class="content-body board-layout kanban-board" id="kanban-wrapper">
+                    <!-- Dynamic columns rendered here -->
+                </div>
+            </section>
+
+            <!-- Board Tab -->
+            <section id="board" class="landing-section">
+                <header class="content-header">
+                    <div class="header-titles">
+                        <h1>Canvas Board</h1>
+                    </div>
+                    <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
+                        <div id="eraser-tools" style="display:none; align-items:center; gap:8px; margin-right: 8px;">
+                            <label style="font-size:12px; font-weight: 500;">Size:</label>
+                            <input type="range" id="eraser-size" min="10" max="100" value="30" style="width:60px;">
+                        </div>
+                        <div id="shape-tools" style="display:none; align-items:center; gap:8px; margin-right: 8px;">
+                            <label style="font-size:12px; font-weight: 500;">Fill:</label>
+                            <div id="shape-color-btn" onclick="cycleToolColor('shape-color', event)" style="width:24px; height:24px; padding:0; border:1px solid rgba(0,0,0,0.1); border-radius:12px; cursor:pointer; background:#dc8a78;"></div>
+                            <input type="hidden" id="shape-color" value="#dc8a78">
+                        </div>
+                        <div id="text-tools" style="display:none; align-items:center; gap:8px; margin-right: 8px;">
+                            <div id="text-color-btn" onclick="cycleToolColor('text-color', event)" style="width:24px; height:24px; padding:0; border:1px solid rgba(0,0,0,0.1); border-radius:12px; cursor:pointer; background:#1e66f5;" title="Cycle Color"></div>
+                            <input type="hidden" id="text-color" value="#1e66f5">
+                            <select id="text-size" style="border-radius:4px; border:1px solid var(--border-color); font-size:12px; padding:2px 4px; outline:none;">
+                                <option value="14">14</option>
+                                <option value="16">16</option>
+                                <option value="20" selected>20</option>
+                                <option value="24">24</option>
+                                <option value="32">32</option>
+                                <option value="48">48</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-secondary border bg-white tool-btn" onclick="setBoardTool('pointer')" id="btn-tool-pointer" title="Select [V]" style="padding: 8px;"><i data-lucide="mouse-pointer"></i></button>
+                        <button class="btn btn-secondary border bg-white tool-btn" onclick="setBoardTool('draw')" id="btn-tool-draw" title="Draw [P]" style="padding: 8px;"><i data-lucide="pen-tool"></i></button>
+                        <button class="btn btn-secondary border bg-white tool-btn" onclick="setBoardTool('eraser')" id="btn-tool-eraser" title="Eraser [E]" style="padding: 8px;"><i data-lucide="eraser"></i></button>
+                        <button class="btn btn-secondary border bg-white tool-btn" onclick="setBoardTool('shape')" id="btn-tool-shape" title="Rectangle [R]" style="padding: 8px;"><i data-lucide="square"></i></button>
+                        <button class="btn btn-secondary border bg-white tool-btn" onclick="setBoardTool('text')" id="btn-tool-text" title="Text [T]" style="padding: 8px; font-weight: 700; font-size: 16px; line-height:1;">T</button>
+
+                        <div style="width:1px; height:24px; background:var(--border-color); margin: 0 4px;"></div>
+                        <button class="btn btn-secondary border bg-white" onclick="boardUndo()" title="Undo (Ctrl+Z)" style="padding: 8px;"><i data-lucide="undo"></i></button>
+                        <button class="btn btn-secondary border bg-white" onclick="boardRedo()" title="Redo (Ctrl+Y)" style="padding: 8px;"><i data-lucide="redo"></i></button>
+
+                        <div style="width:1px; height:24px; background:var(--border-color); margin: 0 4px;"></div>
+                        <div style="position:relative;">
+                            <button class="btn btn-secondary border bg-white" onclick="toggleBoardShortcuts(event)" title="Keyboard Shortcuts" style="padding:8px;" id="btn-shortcuts"><i data-lucide="keyboard"></i></button>
+                            <div id="board-shortcuts-popup" class="board-shortcuts-popup hidden">
+                                <div class="bsp-title"><i data-lucide="keyboard" style="width:14px;height:14px;"></i> Keyboard Shortcuts</div>
+                                <div class="bsp-grid">
+                                    <div class="bsp-row"><kbd>V</kbd><span>Select / Pointer</span></div>
+                                    <div class="bsp-row"><kbd>P</kbd><span>Pen / Draw</span></div>
+                                    <div class="bsp-row"><kbd>E</kbd><span>Eraser</span></div>
+                                    <div class="bsp-row"><kbd>R</kbd><span>Rectangle</span></div>
+                                    <div class="bsp-row"><kbd>T</kbd><span>Text</span></div>
+                                    <div class="bsp-row"><kbd>Space</kbd><span>Pan mode</span></div>
+                                    <div class="bsp-divider"></div>
+                                    <div class="bsp-row"><kbd>Ctrl</kbd><kbd>Z</kbd><span>Undo</span></div>
+                                    <div class="bsp-row"><kbd>Ctrl</kbd><kbd>Y</kbd><span>Redo</span></div>
+                                    <div class="bsp-row"><kbd>Ctrl</kbd><kbd>D</kbd><span>Duplicate</span></div>
+                                    <div class="bsp-row"><kbd>Ctrl</kbd><kbd>V</kbd><span>Paste image</span></div>
+                                    <div class="bsp-row"><kbd>Del</kbd><span>Delete selected</span></div>
+                                    <div class="bsp-row"><kbd>Ctrl</kbd><kbd>Scroll</kbd><span>Zoom</span></div>
+                                    <div class="bsp-divider"></div>
+                                    <div class="bsp-row"><kbd>Ctrl</kbd><kbd>Drag</kbd><span>Duplicate item</span></div>
+                                    <div class="bsp-divider"></div>
+                                    <div class="bsp-row bsp-tip"><i data-lucide="info" style="width:12px;height:12px;flex-shrink:0;"></i><span>Middle-click shape = cycle color</span></div>
+                                    <div class="bsp-row bsp-tip"><i data-lucide="info" style="width:12px;height:12px;flex-shrink:0;"></i><span>Double-click shape = edit text</span></div>
+                                    <div class="bsp-row bsp-tip"><i data-lucide="info" style="width:12px;height:12px;flex-shrink:0;"></i><span>Dbl-click tab = rename</span></div>
+                                    <div class="bsp-row bsp-tip"><i data-lucide="info" style="width:12px;height:12px;flex-shrink:0;"></i><span>Right-click tab = delete</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </header>
+                <div class="canvas-body" id="infinite-canvas" tabindex="0" style="padding: 0;">
+                    <div id="canvas-content" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; transition: transform 0.05s linear;">
+                        <svg id="board-svg" style="position:absolute; top:0; left:0; width:1px; height:1px; overflow:visible; pointer-events:none; z-index: 1;">
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#ccc" />
+                                </marker>
+                            </defs>
+                            <g id="mindmap-lines"></g>
+                            <g id="draw-lines"></g>
+                        </svg>
+                    </div>
+
+                    <!-- Bottom-right floating panels -->
+                    <!-- Layers Panel -->
+                    <div id="layer-manager" class="board-panel" style="display:none; bottom:70px; right:16px;">
+                        <div class="board-panel-header" onclick="togglePinLayerManager(event)" style="cursor: pointer;" title="Toggle Pin Panel">
+                            <span style="display:flex; align-items:center; gap:6px;"><i data-lucide="layers" style="width:14px;height:14px;"></i> Layers</span>
+                            <div id="btn-pin-layers" style="padding:6px; margin:-4px; display:inline-flex; align-items:center; justify-content:center;"><i data-lucide="pin" style="width:15px;height:15px; transition:color 0.2s;"></i></div>
+                        </div>
+                        <div id="layer-list" class="board-panel-body">
+                            <!-- Layers rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Board Tabs Panel (Bottom Right) -->
+                    <div style="position:absolute; bottom:16px; right:16px; z-index:9998; display:flex; gap:6px; align-items:center;">
+                        <div style="display:flex; gap:6px; align-items:center; background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); padding:4px 10px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.08); border:1px solid rgba(0,0,0,0.05);" id="board-tabs-container">
+                            <!-- Board tabs rendered here -->
+                        </div>
+                        <button id="btn-toggle-layers" onclick="toggleLayerManager()" class="board-fab" title="Layers"><i data-lucide="layers"></i></button>
+                    </div>
+
+                    <!-- Dynamic draggable items -->
+                </div>
+            </section>
+
+            <!-- Search Tab -->
+            <section id="search" class="landing-section">
+                <div class="search-container">
+                    <div class="search-brand">
+                        <i data-lucide="search" class="brand-icon"></i>
+                        <h1>Product Search</h1>
+                        <p>Enter query, then click an engine to search instantly</p>
+                    </div>
+                    <div class="search-box-wrapper" style="position:relative;">
+                        <input type="text" id="sku-input" class="search-input" placeholder="Enter SKU or query..." autocomplete="off" onkeydown="if(event.key==='Enter'){triggerSearch(this.value.trim())}">
+                        <button class="search-btn" onclick="triggerSearch(document.getElementById('sku-input').value.trim())"><i data-lucide="search"></i></button>
+                    </div>
+
+                    <!-- Engine buttons: click = instant search -->
+                    <div class="search-engine-btns" style="display:flex; flex-wrap:nowrap; justify-content:center; gap:10px; margin-top:24px; width:100%;">
+                        <button class="engine-btn" onclick="triggerSearchWith('amazon')" data-engine="amazon" style="flex:1; min-width:0;">
+                            <i data-lucide="shopping-cart"></i> Amazon.de
+                        </button>
+                        <button class="engine-btn" onclick="triggerSearchWith('deuba')" data-engine="deuba" style="flex:1; min-width:0;">
+                            <i data-lucide="globe"></i> Google + Deuba
+                        </button>
+                        <button class="engine-btn" onclick="triggerSearchWith('google')" data-engine="google" style="flex:1; min-width:0;">
+                            <i data-lucide="search"></i> Google
+                        </button>
+                        <button class="engine-btn engine-btn-accent" onclick="triggerSearchWith('artikel')" data-engine="artikel" style="flex:1; min-width:0;">
+                            <i data-lucide="layout-grid"></i> SharePoint
+                        </button>
+                    </div>
+
+                    <div class="search-history-container">
+                        <div class="history-header">
+                            <span>Recent Searches:</span>
+                            <button class="btn-text" onclick="clearSearchHistory()">Clear All</button>
+                        </div>
+                        <div class="search-suggestions" id="search-history">
+                            <!-- Dynamic chips -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Translate Section -->
+            <section id="translate" class="landing-section">
+                <!-- Header with mode switcher -->
+                <header class="content-header">
+                    <div class="header-titles">
+                        <h1>Translate</h1>
+                    </div>
+                    <!-- Mode Toggle Pill -->
+                    <div class="translate-mode-toggle" id="translate-mode-toggle">
+                        <button class="tmode-btn active" id="tmode-google" onclick="switchTranslateMode('google')">
+                            <i data-lucide="globe" style="width:14px;height:14px;"></i>
+                            Google Translate
+                        </button>
+                        <button class="tmode-btn" id="tmode-ai" onclick="switchTranslateMode('ai')">
+                            <i data-lucide="bot" style="width:14px;height:14px;"></i>
+                            Email AI
+                        </button>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary border bg-white" id="translate-clear-history-btn" onclick="clearTranslateHistory()" title="Clear History" style="font-size:13px; display:none;">
+                            <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Clear History
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ══ MODE 1: GOOGLE TRANSLATE (Webview) ══ -->
+                <div id="translate-google-pane" style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+                    <!-- Language Picker Bar -->
+                    <div style="display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 24px; border-bottom: 1px solid var(--border-color); background: var(--bg-main); flex-shrink:0;">
+                        <select id="translate-from" style="border:1px solid var(--border-color); border-radius:10px; padding:7px 14px; font-size:14px; font-weight:600; outline:none; cursor:pointer; background:var(--bg-main); color:var(--text-primary);" onchange="updateTranslateUI(); updateGoogleTranslateWebview();">
+                            <option value="vi">&#127483;&#127475; Tiếng Việt</option>
+                            <option value="en">&#127482;&#127480; English</option>
+                            <option value="zh-CN">&#127464;&#127475; 中文</option>
+                            <option value="ja">&#127471;&#127477; 日本語</option>
+                            <option value="ko">&#127472;&#127479; 한국어</option>
+                            <option value="fr">&#127467;&#127479; Français</option>
+                            <option value="de">&#127465;&#127466; Deutsch</option>
+                            <option value="es">&#127466;&#127480; Español</option>
+                        </select>
+                        <button onclick="swapTranslateLangs()" title="Swap" style="background:var(--bg-sidebar);border:1px solid var(--border-color);border-radius:50%;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text-secondary);" onmouseover="this.style.background='var(--primary-color)';this.style.color='white';" onmouseout="this.style.background='var(--bg-sidebar)';this.style.color='var(--text-secondary)';">
+                            <i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i>
+                        </button>
+                        <select id="translate-to" style="border:1px solid var(--border-color); border-radius:10px; padding:7px 14px; font-size:14px; font-weight:600; outline:none; cursor:pointer; background:var(--bg-main); color:var(--text-primary);" onchange="updateTranslateUI(); updateGoogleTranslateWebview();">
+                            <option value="en" selected>&#127482;&#127480; English</option>
+                            <option value="vi">&#127483;&#127475; Tiếng Việt</option>
+                            <option value="zh-CN">&#127464;&#127475; 中文</option>
+                            <option value="ja">&#127471;&#127477; 日本語</option>
+                            <option value="ko">&#127472;&#127479; 한국어</option>
+                            <option value="fr">&#127467;&#127479; Français</option>
+                            <option value="de">&#127465;&#127466; Deutsch</option>
+                            <option value="es">&#127466;&#127480; Español</option>
+                        </select>
+                        <button onclick="updateGoogleTranslateWebview()" class="btn btn-primary" style="margin-left:8px; padding:7px 16px; font-size:13px;">
+                            <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Reload
+                        </button>
+                    </div>
+
+                    <!-- Webview container -->
+                    <div style="flex:1; position:relative; overflow:hidden; background:white;">
+                        <webview id="gt-webview"
+                            src="https://translate.google.com/?sl=vi&tl=en&op=translate"
+                            style="width:100%; height:100%; border:none;"
+                            allowpopups
+                            partition="persist:gtranslate">
+                        </webview>
+                        <!-- Fallback for non-Electron -->
+                        <div id="gt-iframe-fallback" style="display:none; width:100%; height:100%; flex-direction:column; align-items:center; justify-content:center; gap:16px; color:var(--text-muted);">
+                            <i data-lucide="globe" style="width:48px;height:48px; color:#ccc;"></i>
+                            <p style="font-size:15px; font-weight:500;">Open Google Translate in browser</p>
+                            <button class="btn btn-primary" onclick="openStandaloneGoogleTranslate()">
+                                <i data-lucide="external-link" style="width:14px;height:14px;"></i> Open Google Translate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ MODE 2: EMAIL AI ══ -->
+                <div id="translate-ai-pane" style="flex:1; display:none; flex-direction:column; overflow:hidden;">
+
+                    <!-- Toolbar -->
+                    <div style="display:flex; align-items:center; gap:16px; padding:10px 20px; border-bottom:1px solid var(--border-color); background:var(--bg-sidebar); flex-shrink:0; flex-wrap:wrap;">
+                        <!-- Tone -->
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; text-transform:uppercase; letter-spacing:0.4px;">Tone</span>
+                            <div style="display:flex; gap:5px;">
+                                <button class="tone-chip active" data-tone="formal"     onclick="selectTone(this)">Formal</button>
+                                <button class="tone-chip" data-tone="friendly"   onclick="selectTone(this)">Friendly</button>
+                                <button class="tone-chip" data-tone="concise"    onclick="selectTone(this)">Concise</button>
+                                <button class="tone-chip" data-tone="persuasive" onclick="selectTone(this)">Persuasive</button>
+                            </div>
+                        </div>
+
+                        <div style="width:1px; height:20px; background:var(--border-color); flex-shrink:0;"></div>
+
+                        <!-- Language -->
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; text-transform:uppercase; letter-spacing:0.4px;">Language</span>
+                            <select id="ai-rewrite-lang" style="border:1px solid var(--border-color); border-radius:8px; padding:5px 10px; font-size:13px; outline:none; background:var(--bg-main); color:var(--text-primary); cursor:pointer;">
+                                <option value="same">Keep original</option>
+                                <option value="English">🇺🇸 English</option>
+                                <option value="Vietnamese">🇻🇳 Tiếng Việt</option>
+                                <option value="Chinese Simplified">🇨🇳 中文</option>
+                                <option value="Japanese">🇯🇵 日本語</option>
+                                <option value="Korean">🇰🇷 한국어</option>
+                                <option value="French">🇫🇷 Français</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+                            <kbd style="font-size:11px; opacity:0.7;">Shift</kbd>
+                            <span style="font-size:11px; color:var(--text-muted);">+</span>
+                            <kbd style="font-size:11px; opacity:0.7;">Enter</kbd>
+                            <span style="font-size:11px; color:var(--text-muted);">to rewrite</span>
+                        </div>
+                    </div>
+
+                    <!-- 2-pane editor -->
+                    <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; overflow:hidden; min-height:0;">
+
+                        <!-- Left: Input & Prompt Generation -->
+                        <div style="display:flex; flex-direction:column; border-right:1px solid var(--border-color); position:relative;">
+                            <textarea id="ai-input"
+                                placeholder="Paste your email or text here...&#10;&#10;Press Shift+Enter to copy prompt and open Gemini."
+                                onkeydown="if(event.shiftKey && event.key==='Enter'){event.preventDefault(); doAiTranslate();}"
+                                style="flex:1; resize:none; padding:20px; line-height:1.75; font-size:14px; border:none; outline:none; background:var(--bg-main); color:var(--text-primary); font-family:inherit; min-height:0;"></textarea>
+                            <div style="display:flex; align-items:center; padding:8px 12px; border-top:1px solid var(--border-color); background:var(--bg-sidebar); gap:8px; flex-shrink:0;">
+                                <button onclick="clearAiPanes()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:4px;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background=''">
+                                    <i data-lucide="trash-2" style="width:12px;height:12px;"></i> Clear
+                                </button>
+                                <button onclick="doAiTranslate()" id="ai-run-btn" class="btn btn-primary" style="margin-left:auto; padding:6px 18px; font-size:13px;">
+                                    <i data-lucide="copy" style="width:13px;height:13px;"></i> Copy Prompt
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Gemini Webview -->
+                        <div style="display:flex; flex-direction:column; background:var(--bg-main); position:relative; overflow:hidden;">
+                            <div style="display:flex; align-items:center; padding:8px 12px; border-bottom:1px solid var(--border-color); background:var(--bg-sidebar); flex-shrink:0;">
+                                <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Gemini Web</span>
+                                <button onclick="document.getElementById('gemini-webview').reload()" title="Reload" style="margin-left:auto; background:none;border:none;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;padding:4px;border-radius:4px;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background=''">
+                                    <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+                                </button>
+                            </div>
+                            <webview id="gemini-webview"
+                                src="https://gemini.google.com/app"
+                                style="width:100%; height:100%; border:none; background:var(--bg-main);"
+                                allowpopups
+                                partition="persist:gemini">
+                            </webview>
+                            <div id="gemini-webview-fallback" style="display:none; flex:1; align-items:center; justify-content:center; flex-direction:column; gap:16px;">
+                                <p style="font-size:15px; font-weight:500;">Open Gemini in browser</p>
+                                <button class="btn btn-primary" onclick="require('electron').shell.openExternal('https://gemini.google.com/app')">
+                                    <i data-lucide="external-link" style="width:14px;height:14px;"></i> Open Gemini
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Page moved outside -->
+        </main>
+        
+        <!-- Internal Browser View -->
+        <div id="internal-browser-wrapper" style="display:none; flex-direction:column; height:60vh; border-top:1px solid var(--border-color); background:var(--bg-main); box-shadow: 0 -4px 12px rgba(0,0,0,0.05); position:relative; z-index: 10;">
+            <!-- Drag handle to resize -->
+            <div id="browser-resizer" style="height:6px; background:var(--border-color); cursor:ns-resize; position:absolute; top:-3px; left:0; width:100%; z-index:11;"></div>
+            
+            <div id="browser-content" style="flex:1; position:relative; overflow:hidden;">
+                <!-- webviews will be inserted here -->
+            </div>
+            
+            <div style="height:44px; background:var(--bg-sidebar); border-top:1px solid var(--border-color); display:flex; align-items:center; padding:0 8px; gap:6px; overflow-x:auto; user-select:none; flex-shrink:0; position:relative;" id="browser-tabs-bar">
+                <!-- Browser Tabs -->
+                <button class="icon-btn" onclick="closeAllBrowserTabs()" title="Close All Tabs" style="width:32px; height:32px; margin-left:auto; color:var(--text-danger);"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ SETTINGS HUB ══ -->
+    <div id="admin-page" class="admin-page-overlay">
+        <header class="content-header">
+            <div class="header-titles">
+                <button class="icon-btn" onclick="closeSettings()"><i data-lucide="arrow-left"></i></button>
+                <h1>Settings</h1>
+            </div>
+        </header>
+        <div class="content-body settings-body">
+            <!-- User Settings Card -->
+            <div class="settings-hub-card" onclick="openUserSettings()">
+                <div class="settings-hub-icon" style="background: linear-gradient(135deg,#4285f4,#34a853);">
+                    <i data-lucide="user-circle" style="width:24px;height:24px;color:white;"></i>
+                </div>
+                <div class="settings-hub-info">
+                    <div class="settings-hub-title">User Profile</div>
+                    <div class="settings-hub-desc">Manage name, avatar and password</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:18px;height:18px;color:var(--text-muted);margin-left:auto;"></i>
+            </div>
+
+            <!-- App Settings Card -->
+            <div class="settings-hub-card" onclick="openAppSettings()">
+                <div class="settings-hub-icon" style="background: linear-gradient(135deg,#f4c430,#e67e22);">
+                    <i data-lucide="sliders-horizontal" style="width:24px;height:24px;color:white;"></i>
+                </div>
+                <div class="settings-hub-info">
+                    <div class="settings-hub-title">App Settings</div>
+                    <div class="settings-hub-desc">Dark mode, startup, Gemini AI key</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:18px;height:18px;color:var(--text-muted);margin-left:auto;"></i>
+            </div>
+
+            <!-- Admin Panel Card (admin only) -->
+            <div class="settings-hub-card" id="hub-admin-btn" onclick="closeSettings();openAdminPanel();" style="display:none;">
+                <div class="settings-hub-icon" style="background: linear-gradient(135deg,#e53935,#c62828);">
+                    <i data-lucide="shield" style="width:24px;height:24px;color:white;"></i>
+                </div>
+                <div class="settings-hub-info">
+                    <div class="settings-hub-title">Admin Panel</div>
+                    <div class="settings-hub-desc">Manage user accounts</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:18px;height:18px;color:var(--text-muted);margin-left:auto;"></i>
+            </div>
+        </div>
+
+        <!-- Hidden inputs for JS compatibility -->
+        <input type="hidden" id="set-username" value="Admin">
+        <input type="hidden" id="set-avatar" value="">
+        <input type="hidden" id="set-theme" value="#1a73e8">
+        <input type="hidden" id="set-search" value="google">
+        <input type="hidden" id="set-tab" value="calendar">
+        <input type="hidden" id="set-boardbg" value="dots">
+        <input type="hidden" id="set-weekends" value="true">
+    </div>
+
+    <!-- ══ USER SETTINGS PAGE ══ -->
+    <div id="user-settings-page" class="admin-page-overlay">
+        <header class="content-header">
+            <div class="header-titles">
+                <button class="icon-btn" onclick="closeUserSettings()"><i data-lucide="arrow-left"></i></button>
+                <h1>User Profile</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="saveUserSettings()"><i data-lucide="save"></i> Save</button>
+            </div>
+        </header>
+        <div class="content-body settings-body">
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="shield" style="width:18px;height:18px;"></i> Account Actions</div>
+                <div class="settings-row" style="flex-direction:row;align-items:center;gap:10px;">
+                    <button class="btn btn-secondary border" onclick="closeUserSettings();openAdminPanel()" id="user-set-admin-btn" style="display:none;"><i data-lucide="shield"></i> Admin Panel</button>
+                    <button class="btn btn-secondary border text-danger" onclick="closeUserSettings();handleLogout()"><i data-lucide="log-out"></i> Logout</button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="user" style="width:18px;height:18px;"></i> Profile</div>
+                <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Display Name</span>
+                    </div>
+                    <input type="text" id="user-set-name" class="input-field" placeholder="Your name">
+                </div>
+                <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px;border-top:1px solid var(--border-color);margin-top:8px;padding-top:16px;">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Avatar URL</span>
+                        <span class="settings-row-desc">Direct image link (https://...)</span>
+                    </div>
+                    <input type="text" id="user-set-avatar" class="input-field" placeholder="https://...">
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="lock" style="width:18px;height:18px;"></i> Change Password</div>
+                <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+                    <input type="password" id="user-set-current-pwd" class="input-field" placeholder="Current password">
+                    <input type="password" id="user-set-new-pwd" class="input-field" placeholder="New password">
+                    <input type="password" id="user-set-confirm-pwd" class="input-field" placeholder="Confirm new password">
+                    <button class="btn btn-secondary border" onclick="changePassword()" style="align-self:flex-start;">Change Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ APP SETTINGS PAGE ══ -->
+    <div id="app-settings-page" class="admin-page-overlay">
+        <header class="content-header">
+            <div class="header-titles">
+                <button class="icon-btn" onclick="closeAppSettings()"><i data-lucide="arrow-left"></i></button>
+                <h1>App Settings</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="saveAdminSettings()"><i data-lucide="save"></i> Save</button>
+            </div>
+        </header>
+        <div class="content-body settings-body">
+            <!-- Appearance -->
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="sun-moon" style="width:18px;height:18px;"></i> Appearance</div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Dark Mode</span>
+                        <span class="settings-row-desc">Switch between light and dark interface</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="set-dark" onchange="applyDarkModePreview(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <!-- Language setting -->
+                <div class="settings-row" style="margin-top: 16px;">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Language</span>
+                        <span class="settings-row-desc">Select application language</span>
+                    </div>
+                    <select id="set-language" onchange="applyLanguage(this.value)" class="input-field" style="width: auto; padding-right: 32px; min-width: 150px;">
+                        <option value="en">English (Anh)</option>
+                        <option value="vi">Tiếng Việt</option>
+                        <option value="de">Deutsch (Đức)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- System -->
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="monitor" style="width:18px;height:18px;"></i> System</div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Start with Windows</span>
+                        <span class="settings-row-desc">Launch this app automatically on startup</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="set-startup" onchange="toggleStartupWithWindows(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- AI / API -->
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="bot" style="width:18px;height:18px;"></i> AI Integration</div>
+                <div class="settings-row" style="flex-direction:column; align-items:flex-start; gap:10px;">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Gemini API Key</span>
+                        <span class="settings-row-desc">Used for AI-powered translation. Get a free key from <a href="https://aistudio.google.com" target="_blank" style="color:var(--primary-color);">Google AI Studio</a>.</span>
+                    </div>
+                    <div style="display:flex;gap:8px;width:100%; align-items: stretch;">
+                        <div style="flex:1; position:relative;">
+                            <input type="password" id="set-gemini-key" class="input-field" placeholder="AIzaSy..." style="width:100%; padding-right:36px;">
+                            <button onclick="toggleApiKeyVisibility()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;padding:0;"><i data-lucide="eye" id="api-key-eye" style="width:16px;height:16px;"></i></button>
+                        </div>
+                        <button onclick="testGeminiApiKey()" class="btn btn-secondary border" style="padding:0 16px;flex-shrink:0;" id="btn-test-gemini"><i data-lucide="zap" style="width:14px;height:14px;margin-right:4px;"></i> Test Key</button>
+                    </div>
+                    <div id="test-api-key-result" style="font-size:13px; margin-top:4px; display:none; width:100%; padding: 8px; border-radius: 6px;"></div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="settings-card" style="border-color:rgba(217,48,37,0.2);">
+                <div class="settings-card-title" style="color:#d93025;"><i data-lucide="alert-triangle" style="width:18px;height:18px;"></i> Danger Zone</div>
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label">Export Data</span>
+                        <span class="settings-row-desc">Download all your app data as a JSON file</span>
+                    </div>
+                    <button class="btn btn-secondary border" onclick="exportData()"><i data-lucide="download"></i> Export</button>
+                </div>
+                <div class="settings-row" style="border-top:1px solid rgba(217,48,37,0.1);margin-top:8px;padding-top:16px;">
+                    <div class="settings-row-info">
+                        <span class="settings-row-label" style="color:#d93025;">Clear All Data</span>
+                        <span class="settings-row-desc">Permanently delete all notes, tasks, events, and board items</span>
+                    </div>
+                    <button class="btn btn-secondary border text-danger" onclick="hardResetDB()"><i data-lucide="trash-2"></i> Reset</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ══ ADMIN PANEL (Account Management) ══ -->
+    <div id="admin-users-page" class="admin-page-overlay">
+        <header class="content-header">
+            <div class="header-titles">
+                <button class="icon-btn" onclick="closeAdminPanel()"><i data-lucide="arrow-left"></i></button>
+                <h1>Admin Panel</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openAddAccountModal()"><i data-lucide="plus"></i> Add Account</button>
+            </div>
+        </header>
+        <div class="content-body settings-body">
+            <div class="settings-card">
+                <div class="settings-card-title"><i data-lucide="users" style="width:18px;height:18px;"></i> Accounts</div>
+                <div id="accounts-list"><!-- JS populated --></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Password Modal -->
+    <div class="modal hidden" id="add-pwd-modal" style="z-index:10001;">
+        <div class="modal-content" style="max-width:380px;">
+            <div class="modal-header"><h2>Add Password</h2><button class="icon-btn" onclick="closeModal('add-pwd-modal')"><i data-lucide="x"></i></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="pwd-edit-id">
+                <div class="settings-group" style="margin-bottom:12px;">
+                    <label class="field-label">Account Title</label>
+                    <input type="text" id="add-pwd-title" class="input-field" placeholder="e.g. Google, GitHub">
+                </div>
+                <div class="settings-group" style="margin-bottom:12px;">
+                    <label class="field-label">Username / Email</label>
+                    <input type="text" id="add-pwd-user" class="input-field" placeholder="username@example.com">
+                </div>
+                <div class="settings-group" style="margin-bottom:12px;">
+                    <label class="field-label">Password</label>
+                    <input type="password" id="add-pwd-pass" class="input-field" placeholder="Password">
+                </div>
+                <div class="settings-group" style="margin-bottom:4px;">
+                    <label class="field-label">Website / Link (Optional)</label>
+                    <input type="url" id="add-pwd-url" class="input-field" placeholder="https://example.com">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-pwd-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePassword()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div class="modal hidden" id="add-account-modal" style="z-index:10001;">
+        <div class="modal-content" style="max-width:380px;">
+            <div class="modal-header"><h2>Add Account</h2><button class="icon-btn" onclick="closeModal('add-account-modal')"><i data-lucide="x"></i></button></div>
+            <div class="modal-body">
+                <input type="text" id="new-acc-username" class="input-field" placeholder="Username">
+                <input type="password" id="new-acc-password" class="input-field" placeholder="Password">
+                <select id="new-acc-role" class="input-field">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-account-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveNewAccount()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Event Modal -->
+    <div class="modal hidden" id="event-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Calendar Event</h2>
+                <button class="icon-btn" onclick="closeModal('event-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="event-title" class="input-field" placeholder="Event Title" required>
+                
+                <div class="date-row">
+                    <div style="flex: 1;">
+                        <label class="field-label">Start Date</label>
+                        <input type="date" id="event-date" class="input-field" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="field-label">End Date (Optional)</label>
+                        <input type="date" id="event-end-date" class="input-field">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label">Color Label</label>
+                    <div class="color-picker" id="event-color-picker" style="display:flex; flex-wrap:wrap; gap:12px;">
+                        <div style="display:flex; align-items:center; gap:4px; cursor:pointer;" onclick="this.querySelector('.color-option').click()" ondblclick="renameColorLabel(event, this, '#4285f4')" title="Nhấn đúp để đổi tên">
+                            <div class="color-option selected" data-color="#4285f4" style="background-color: #4285f4; margin:0; pointer-events:none;"></div>
+                            <span class="color-label-text" data-color="#4285f4" style="font-size:12px; color:var(--text-secondary); pointer-events:none;">Blue</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:4px; cursor:pointer;" onclick="this.querySelector('.color-option').click()" ondblclick="renameColorLabel(event, this, '#ea4335')" title="Nhấn đúp để đổi tên">
+                            <div class="color-option" data-color="#ea4335" style="background-color: #ea4335; margin:0; pointer-events:none;"></div>
+                            <span class="color-label-text" data-color="#ea4335" style="font-size:12px; color:var(--text-secondary); pointer-events:none;">Red</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:4px; cursor:pointer;" onclick="this.querySelector('.color-option').click()" ondblclick="renameColorLabel(event, this, '#fbbc04')" title="Nhấn đúp để đổi tên">
+                            <div class="color-option" data-color="#fbbc04" style="background-color: #fbbc04; margin:0; pointer-events:none;"></div>
+                            <span class="color-label-text" data-color="#fbbc04" style="font-size:12px; color:var(--text-secondary); pointer-events:none;">Yellow</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:4px; cursor:pointer;" onclick="this.querySelector('.color-option').click()" ondblclick="renameColorLabel(event, this, '#34a853')" title="Nhấn đúp để đổi tên">
+                            <div class="color-option" data-color="#34a853" style="background-color: #34a853; margin:0; pointer-events:none;"></div>
+                            <span class="color-label-text" data-color="#34a853" style="font-size:12px; color:var(--text-secondary); pointer-events:none;">Green</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:4px; cursor:pointer;" onclick="this.querySelector('.color-option').click()" ondblclick="renameColorLabel(event, this, '#9aa0a6')" title="Nhấn đúp để đổi tên">
+                            <div class="color-option" data-color="#9aa0a6" style="background-color: #9aa0a6; margin:0; pointer-events:none;"></div>
+                            <span class="color-label-text" data-color="#9aa0a6" style="font-size:12px; color:var(--text-secondary); pointer-events:none;">Grey</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:4px; cursor:pointer;" onclick="this.querySelector('.color-option').click()" ondblclick="renameColorLabel(event, this, '#9334e6')" title="Nhấn đúp để đổi tên">
+                            <div class="color-option" data-color="#9334e6" style="background-color: #9334e6; margin:0; pointer-events:none;"></div>
+                            <span class="color-label-text" data-color="#9334e6" style="font-size:12px; color:var(--text-primary); font-weight:500; pointer-events:none;">Task Link (Purple)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label">Description (Rich Text)</label>
+                    <div class="editor-toolbar">
+                        <button class="icon-btn-small" onclick="document.execCommand('bold', false, null)" title="Bold"><i data-lucide="bold"></i></button>
+                        <button class="icon-btn-small" onclick="document.execCommand('italic', false, null)" title="Italic"><i data-lucide="italic"></i></button>
+                        <button class="icon-btn-small" onclick="document.execCommand('underline', false, null)" title="Underline"><i data-lucide="underline"></i></button>
+                        <span class="toolbar-hint">Ctrl+V to paste images</span>
+                    </div>
+                    <div id="event-desc" class="rich-textarea input-field" contenteditable="true" placeholder="Enter notes or paste image here..."></div>
+                </div>
+                
+                <input type="hidden" id="event-id">
+
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="btn btn-secondary border text-danger" id="btn-delete-event" style="display: none;" onclick="deleteOpenedEvent()"><i data-lucide="trash-2"></i> Delete</button>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary" onclick="closeModal('event-modal')">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveEvent()">Save Event</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal hidden" id="task-modal" style="width:480px; max-width:95vw;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Task Details</h2>
+                <button class="icon-btn" onclick="closeModal('task-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="task-title" class="input-field" placeholder="Task Title" required>
+                <textarea id="task-desc" class="input-field" placeholder="Description" rows="2"></textarea>
+
+                <!-- Tag chips (always visible) -->
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label class="field-label" style="margin:0;">Priority / Tag</label>
+                        <button class="btn-text" style="font-size: 11px;" onclick="openTagManager()">+ Manage Tags</button>
+                    </div>
+                    <div id="task-tag-chips" style="display:flex; flex-wrap:wrap; gap:6px; padding:8px; background:var(--bg-sidebar); border-radius:8px; border:1px solid var(--border-color); min-height:36px;">
+                        <!-- Populated by JS -->
+                    </div>
+                    <input type="hidden" id="task-tag">
+                </div>
+
+                <!-- Inline date range picker -->
+                <div>
+                    <label class="field-label">Due Date → End Date</label>
+                    <div id="task-inline-calendar" class="task-inline-calendar">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:6px;">
+                        <div style="flex:1; text-align:center; font-size:12px; color:var(--text-secondary);">Start: <strong id="task-date-label">—</strong></div>
+                        <div style="flex:1; text-align:center; font-size:12px; color:var(--text-secondary);">End: <strong id="task-enddate-label">—</strong></div>
+                    </div>
+                    <input type="hidden" id="task-date">
+                    <input type="hidden" id="task-enddate">
+                </div>
+
+                <div>
+                    <label class="field-label">Cover Image (Ctrl+V to paste)</label>
+                    <div id="task-image-dropzone" class="rich-textarea input-field" contenteditable="true" style="min-height: 60px; text-align: center; color: #ccc;" placeholder="Click here and Ctrl+V to paste an image"></div>
+                </div>
+
+                <input type="hidden" id="task-id">
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="btn btn-secondary border text-danger" id="btn-delete-task" style="display: none;" onclick="deleteOpenedTask()">Delete</button>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-secondary" onclick="closeModal('task-modal')">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Board Image Modal -->
+    <div class="modal hidden" id="image-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Image to Board</h2>
+                <button class="icon-btn" onclick="closeModal('image-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="url" id="image-url" class="input-field" placeholder="https://example.com/image.jpg" required>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('image-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addBoardImage()">Add Image</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlays -->
+    <div class="modal-overlay hidden" id="modal-overlay" onclick="closeAllModals()"></div>
+
+    <!-- Tag Manager Modal -->
+    <div class="modal hidden" id="tag-modal" style="z-index: 1002;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Manage Tags</h2>
+                <button class="icon-btn" onclick="closeModal('tag-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="existing-tags-container" class="task-tags-edit">
+                    <!-- Dynamic tags edit -->
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="new-tag-name" class="input-field" placeholder="New tag name">
+                    <input type="color" id="new-tag-color" class="input-field" style="width: 50px; padding: 2px;">
+                    <button class="btn btn-primary" onclick="addNewTag()">Add</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('tag-modal')">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Color Palette Popup -->
+    <div id="color-palette-popup" style="display:none; position:fixed; z-index:10000; background:white; padding:12px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.15); grid-template-columns:repeat(4, 1fr); gap:8px;" onmousedown="event.stopPropagation()">
+        <!-- JS will populate 12 colors -->
+    </div>
+
+    <!-- Save Board Modal -->
+    <div class="modal hidden" id="save-board-modal" style="z-index: 1003;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Save Board</h2>
+                <button class="icon-btn" onclick="closeModal('save-board-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <label class="field-label">Enter a name to save this board:</label>
+                <input type="text" id="save-board-name" class="input-field" placeholder="My Awesome Board" onkeydown="if(event.key==='Enter') executeSaveBoard()">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('save-board-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="executeSaveBoard()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Board Modal -->
+    <div class="modal hidden" id="confirm-delete-board-modal" style="z-index: 1004;">
+        <div class="modal-content" style="max-width: 360px;">
+            <div class="modal-header">
+                <h2>Delete Board?</h2>
+                <button class="icon-btn" onclick="closeModal('confirm-delete-board-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this saved board?</p>
+                <input type="hidden" id="pending-delete-board-id">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('confirm-delete-board-modal')">Cancel</button>
+                <button class="btn btn-primary text-danger" onclick="executeDeleteSavedBoard()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Load Board Modal -->
+    <div class="modal hidden" id="confirm-board-modal" style="z-index: 1003;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Load Board</h2>
+                <button class="icon-btn" onclick="closeModal('confirm-board-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Load this board? Current unsaved elements will be overwritten.</p>
+                <input type="hidden" id="pending-load-board-id">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cancelLoadBoard()">Cancel</button>
+                <button class="btn btn-primary" onclick="executeLoadBoard()">Load</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick App Modal -->
+    <div class="modal hidden" id="quick-app-modal" style="z-index: 1005;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 id="quick-app-modal-title">Add Quick App</h2>
+                <button class="icon-btn" onclick="closeModal('quick-app-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group" style="margin-bottom:12px;">
+                    <label class="field-label">App Name</label>
+                    <input type="text" id="app-name-input" class="input-field" placeholder="e.g. YouTube">
+                </div>
+                <div class="settings-group">
+                    <label class="field-label">URL or Local Path</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="app-url-input" class="input-field" placeholder="https://... or C:\Program Files\App.exe">
+                        <button class="btn btn-secondary border" title="Browse File..." onclick="browseLocalFile()" style="padding:0 12px; height:40px; flex-shrink:0;"><i data-lucide="folder-search" style="width:16px;height:16px;"></i></button>
+                    </div>
+                </div>
+                <div class="settings-group" style="margin-top:12px;">
+                    <label class="field-label">Icon (Optional)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="app-icon-input" class="input-field" placeholder="Select from gallery or browse file...">
+                        <button class="btn btn-secondary border" title="Browse Icon..." onclick="browseIconFile()" style="padding:0 12px; height:40px; flex-shrink:0;"><i data-lucide="image" style="width:16px;height:16px;"></i></button>
+                    </div>
+                    <details style="margin-top:8px;">
+                        <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); user-select:none; font-weight:500;">Choose icon</summary>
+                        <div id="icon-gallery" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:8px; padding:8px; background:var(--bg-body); border-radius:8px; border:1px solid var(--border-color);">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </details>
+                </div>
+                <input type="hidden" id="edit-app-id" value="">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('quick-app-modal')">Cancel</button>
+                <button class="btn btn-primary" id="quick-app-save-btn" onclick="saveQuickApp()">Add App</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick App Context Menu -->
+    <div id="quick-app-context-menu" class="qa-context-menu hidden">
+        <div class="qa-context-item" id="qa-ctx-open" onclick="qaContextOpen()"><i data-lucide="external-link" style="width:14px;height:14px;"></i> Open</div>
+        <div class="qa-context-item" id="qa-ctx-edit" onclick="qaContextEdit()"><i data-lucide="pencil" style="width:14px;height:14px;"></i> Edit</div>
+        <div class="qa-context-divider"></div>
+        <div class="qa-context-item danger" id="qa-ctx-delete" onclick="qaContextDelete()"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Delete</div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" style="position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #323232; color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 11000; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+        Message
+    </div>
+    <script src="i18n.js?v=3"></script>
+    <script src="script.js?v=16"></script>
+</body>
+</html>

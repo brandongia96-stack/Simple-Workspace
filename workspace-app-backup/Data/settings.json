@@ -1,0 +1,13 @@
+{
+  "adminSettings": {
+    "username": "User",
+    "avatarUrl": "",
+    "themeColor": "#1a73e8",
+    "darkMode": false,
+    "searchPreset": "google",
+    "defaultTab": "calendar",
+    "boardBackground": "dots",
+    "showWeekends": true,
+    "geminiApiKey": "AIzaSyAZiLb_2Jt8tDBsXrEy3yqrCtVd3Yii-5g"
+  }
+}

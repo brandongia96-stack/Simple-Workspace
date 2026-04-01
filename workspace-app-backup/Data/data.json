@@ -1,0 +1,43 @@
+{
+  "quickApps": [
+    {
+      "id": "_qa1",
+      "name": "Google",
+      "url": "https://google.com",
+      "icon": "https://www.google.com/s2/favicons?sz=64&domain=google.com"
+    },
+    {
+      "id": "_qa2",
+      "name": "YouTube",
+      "url": "https://youtube.com",
+      "icon": "https://www.google.com/s2/favicons?sz=64&domain=youtube.com"
+    },
+    {
+      "id": "_sjs2pogjt",
+      "name": "Figma",
+      "url": "https://www.figma.com/files/team/1524286957086064198/project/497257145?fuid=1535499646392241217",
+      "icon": "https://www.google.com/s2/favicons?sz=64&domain=www.figma.com"
+    },
+    {
+      "id": "_ejivb89u3",
+      "name": "MAPS",
+      "url": "https://www.google.com/maps",
+      "icon": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8C%8D%3C%2Ftext%3E%3C%2Fsvg%3E"
+    },
+    {
+      "id": "_nk9brthsk",
+      "name": "MISA",
+      "url": "https://amisapp.misa.vn/employee/timesheet/timesheet-grid",
+      "icon": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%93%85%3C%2Ftext%3E%3C%2Fsvg%3E"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "admin",
+      "username": "admin",
+      "password": "123456789",
+      "role": "admin"
+    }
+  ],
+  "translateHistory": []
+}

@@ -1,0 +1,78 @@
+{
+  "events": [
+    {
+      "id": "_82luhnglf",
+      "date": "2026-04-03",
+      "endDate": "2026-04-05",
+      "title": "NUI EM",
+      "desc": "",
+      "color": "#34a853"
+    },
+    {
+      "id": "_8vnqbptx0",
+      "date": "2026-04-15",
+      "endDate": "2026-04-19",
+      "title": "QUẢNG TRỊ",
+      "desc": "",
+      "color": "#9aa0a6"
+    },
+    {
+      "id": "_ahg2ytw60",
+      "date": "2026-04-07",
+      "endDate": "2026-04-07",
+      "title": "O Dượng về",
+      "desc": "",
+      "color": "#4285f4"
+    },
+    {
+      "id": "_yf0lwdb83",
+      "date": "2026-06-13",
+      "endDate": "2026-06-13",
+      "title": "RAVO",
+      "desc": "",
+      "color": "#fbbc04"
+    },
+    {
+      "id": "_esyx01xns",
+      "date": "2026-04-10",
+      "endDate": "2026-04-12",
+      "title": "DEUBA TRIP",
+      "desc": "",
+      "color": "#4285f4"
+    },
+    {
+      "id": "_c2vy9nmj0",
+      "date": "2026-05-12",
+      "endDate": "2026-05-14",
+      "title": "zxcz",
+      "desc": "",
+      "color": "#4285f4"
+    },
+    {
+      "id": "_ltyfmkuxa",
+      "taskId": "_qoreiw5il",
+      "date": "2026-03-31",
+      "endDate": "2026-03-31",
+      "title": "📋 zxczxc",
+      "color": "#9334e6",
+      "desc": ""
+    },
+    {
+      "id": "_94ypo83jk",
+      "taskId": "_oaxkqqb6a",
+      "date": "2026-03-31",
+      "endDate": "2026-03-31",
+      "title": "📋 3214213fsdf",
+      "color": "#9334e6",
+      "desc": ""
+    },
+    {
+      "id": "_4p8b6daqz",
+      "date": "2026-03-18",
+      "endDate": "2026-03-20",
+      "title": "2131zsđázxczxc",
+      "desc": "",
+      "color": "#ea4335"
+    }
+  ]
+}

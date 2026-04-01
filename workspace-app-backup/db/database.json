@@ -1,0 +1,17 @@
+{
+  "events": [],
+  "notes": [],
+  "tasks": [],
+  "boardItems": [],
+  "searchHistory": [],
+  "adminSettings": {
+    "username": "User",
+    "avatarUrl": "https://i.pravatar.cc/150?img=11",
+    "themeColor": "#1a73e8",
+    "darkMode": false,
+    "searchPreset": "https://www.google.com/search?q=",
+    "defaultTab": "calendar",
+    "boardBackground": "dots",
+    "showWeekends": true
+  }
+}

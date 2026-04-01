@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "id": "_qoreiw5il",
+      "col": "todo",
+      "title": "zxczxc",
+      "desc": "",
+      "tag": "",
+      "date": "2026-03-31",
+      "endDate": "",
+      "image": null
+    },
+    {
+      "id": "_oaxkqqb6a",
+      "col": "todo",
+      "title": "3214213fsdf",
+      "desc": "",
+      "tag": "tag-1773992483498",
+      "date": "2026-03-31",
+      "image": null
+    }
+  ],
+  "taskCols": [
+    {
+      "id": "todo",
+      "title": "To Do"
+    },
+    {
+      "id": "inprogress",
+      "title": "In Progress"
+    },
+    {
+      "id": "done",
+      "title": "Done"
+    }
+  ],
+  "taskTags": [
+    {
+      "id": "tag-1773992470908",
+      "name": "Month",
+      "color": "#007a41"
+    },
+    {
+      "id": "tag-1773992483498",
+      "name": "Yearly",
+      "color": "#004094"
+    },
+    {
+      "id": "tag-1773992522179",
+      "name": "Weekly",
+      "color": "#b80000"
+    }
+  ]
+}
